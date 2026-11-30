@@ -2,6 +2,7 @@
   var WA = '919727544777';
   var MAIL_TO = 'info@jmd-entp.com', MAIL_CC = 'shah@jmd-entp.com';
   function wa(t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t); }
+  function mail(subject, body) { return 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n')); }
   var tt; function toast(m) { var el = document.getElementById('toast'); if (!el) return; el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 3200); }
 
   // ---- price list (saved in this browser) ----
@@ -20,7 +21,7 @@
     if (bar) {
       bar.hidden = !list.length;
       document.getElementById('listcount').textContent = list.length + (list.length === 1 ? ' product on your list.' : ' products on your list.');
-      document.getElementById('listwa').href = wa('Hello JMD, please send prices for:\n' + list.map(function (x) { return '- ' + x.n; }).join('\n'));
+      document.getElementById('listmail').href = mail('Price list request', 'Hello JMD, please send prices for:\n' + list.map(function (x) { return '- ' + x.n; }).join('\n'));
     }
     var ta = document.querySelector('form textarea');
     if (ta && list.length && !ta.dataset.touched && location.pathname.indexOf('/price-list') === 0) {
@@ -43,7 +44,7 @@
   });
   document.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') e.target.dataset.touched = '1'; });
 
-  // ---- forms: WhatsApp + email copy to the export desk ----
+  // ---- forms: email to the export desk; WhatsApp stays as a backup until formsubmit delivery is confirmed ----
   function labelOf(el) {
     var l = el.closest('label'); if (!l) return el.name || el.placeholder || 'Field';
     var t = ''; l.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; });
@@ -64,10 +65,11 @@
     if (!lines.length) { toast('Please fill in the form first.'); return; }
     var msg = 'Hello JMD, I would like a price list.\n\n' + lines.join('\n') + '\n\nSent from ' + location.pathname;
     window.open(wa(msg), '_blank', 'noopener');
+    if (data.Email) data._replyto = data.Email;
     data._subject = 'Price list request from the website';
     data._cc = MAIL_CC; data._template = 'table'; data._captcha = 'false'; data.Page = location.href;
-    fetch('https://formsubmit.co/ajax/' + MAIL_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(function () {});
-    toast('Thank you. Your request opened in WhatsApp and a copy went to the export desk.');
+    fetch('https://formsubmit.co/ajax/' + MAIL_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(function () { toast('Sorry, that did not send. Please email info@jmd-entp.com.'); });
+    toast('Thank you. Your request was sent to the export desk and opened in WhatsApp as a backup.');
     f.reset(); paint();
   });
 
