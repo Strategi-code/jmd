@@ -1,5 +1,7 @@
 (function () {
+  var WA = '919727544777';
   var MAIL_TO = 'info@jmd-entp.com', MAIL_CC = 'shah@jmd-entp.com';
+  function wa(t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t); }
   function mail(subject, body) { return 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n')); }
   var tt; function toast(m) { var el = document.getElementById('toast'); if (!el) return; el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(function () { el.hidden = true; }, 3200); }
 
@@ -42,7 +44,7 @@
   });
   document.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') e.target.dataset.touched = '1'; });
 
-  // ---- forms: email to the export desk (formsubmit delivery to info@ confirmed by the client, 1 Dec 2026) ----
+  // ---- forms: email to the export desk and WhatsApp, both (client, 4 Dec 2026: many buyers prefer WhatsApp) ----
   function labelOf(el) {
     var l = el.closest('label'); if (!l) return el.name || el.placeholder || 'Field';
     var t = ''; l.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; });
@@ -61,14 +63,17 @@
     if (picks.length) { lines.push('Interested in: ' + picks.join(', ')); data['Interested in'] = picks.join(', '); }
     if (list.length && !f.querySelector('textarea')) { var lt = list.map(function (x) { return x.n; }).join(', '); lines.push('My list: ' + lt); data['My list'] = lt; }
     if (!lines.length) { toast('Please fill in the form first.'); return; }
+    // WhatsApp opens straight away (inside the click, so browsers allow it); the email goes in the background.
+    var msg = 'Hello JMD, I would like a price list.\n\n' + lines.join('\n') + '\n\nSent from ' + location.pathname;
+    window.open(wa(msg), '_blank', 'noopener');
     if (data.Email) data._replyto = data.Email;
     data._subject = 'Price list request from the website';
     data._cc = MAIL_CC; data._template = 'table'; data._captcha = 'false'; data.Page = location.href;
-    function failed() { toast('Sorry, that did not send. Please email info@jmd-entp.com.'); }
+    function failed() { toast('The email did not send, but your request is open in WhatsApp. You can also email info@jmd-entp.com.'); }
     fetch('https://formsubmit.co/ajax/' + MAIL_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) {
         if (!r.ok) { failed(); return; }
-        toast('Thank you. Your request was sent to the export desk.');
+        toast('Thank you. Your request was emailed to the export desk and opened in WhatsApp.');
         f.reset(); paint();
       })
       .catch(failed);
