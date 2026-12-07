@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://www.jmd-entp.com/sitemap.xml
+Sitemap: https://www.jmd-entp.com/blog-sitemap.xml
