@@ -79,6 +79,21 @@
       .catch(failed);
   });
 
+  // ---- floating WhatsApp button on brand and category pages (client, 10 Dec 2026: buyers prefer WhatsApp) ----
+  // Product pages carry their own WhatsApp button (.wa-inline), so they are skipped.
+  if (/^\/(products|brands)\//.test(location.pathname) && !document.querySelector('.wa-inline')) {
+    var h1 = document.querySelector('h1'), what = h1 ? h1.textContent.trim() : 'your products';
+    var fab = document.createElement('a');
+    fab.href = wa('Hello JMD, I would like prices for ' + what + '.\n' + location.href.split('?')[0]);
+    fab.target = '_blank'; fab.rel = 'noopener';
+    fab.setAttribute('aria-label', 'WhatsApp the export desk');
+    fab.textContent = 'WhatsApp us';
+    fab.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;' +
+      'background:#25D366;color:#000;font:500 16px Inter,Arial,sans-serif;padding:14px 20px;border-radius:999px;' +
+      'text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18)';
+    document.body.appendChild(fab);
+  }
+
   // ---- products page: search, filters, sort ----
   var grid = document.getElementById('grid');
   if (grid) {
